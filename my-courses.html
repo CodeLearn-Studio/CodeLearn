@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دوره‌های من | Code Learn</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <span class="logo-text">Code Learn</span>
+        </div>
+        <div class="hamburger" id="hamburger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </div>
+    </header>
+
+    <div id="sidebar">
+        <h3>منو</h3>
+        <a href="index.html">صفحه اصلی</a>
+        <a href="courses.html">همه دوره‌ها</a>
+        <a href="my-courses.html">دوره‌های من</a>
+        <a href="profile.html" id="auth-link">پروفایل</a>
+        <a href="admin.html" id="admin-link" style="display:none;">پنل مدیریت</a>
+    </div>
+
+    <div class="container fade-in">
+        <h2>دوره‌های من</h2>
+        <div id="my-courses-list">
+            <p style="color:var(--text-muted); text-align:center; font-family:var(--mono);">// در حال دریافت اطلاعات...</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/db.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/nav.js"></script>
+    <script src="js/binary-bg.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const container = document.getElementById('my-courses-list');
+
+            try {
+                const user = await getCurrentUser();
+                
+                if (!user) {
+                    window.location.href = 'auth.html';
+                    return;
+                }
+
+                // دریافت دوره‌های کاربر از Supabase
+                const myCourses = await fetchMyCourses(user.id);
+
+                if (myCourses.length === 0 || !myCourses[0]) {
+                    container.innerHTML = `
+                        <div style="text-align: center; padding: 40px; background: var(--card-bg); border-radius: var(--radius); border: 1px dashed var(--border);">
+                            <p style="color: var(--text-muted); margin-bottom: 20px;">شما هنوز در هیچ دوره‌ای ثبت‌نام نکرده‌اید.</p>
+                            <a href="courses.html" class="btn">مشاهده دوره‌ها</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = '';
+                myCourses.forEach(course => {
+                    if (!course) return; // جلوگیری از خطا در صورت وجود داده خالی
+
+                    container.innerHTML += `
+                        <div class="course-card" onclick="window.location.href='course-content.html?id=${course.id}'">
+                            <img src="${course.image_url}" alt="${course.title}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 200%22><rect fill=%22%23050a05%22 width=%22400%22 height=%22200%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%2300e639%22 font-family=%22monospace%22 font-size=%2220%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>CODE LEARN</text></svg>';">
+                            <div class="course-info">
+                                <h3>${course.title}</h3>
+                                <span class="price-tag free" style="margin-top: 10px;">در حال یادگیری</span>
+                            </div>
+                        </div>
+                    `;
+                });
+
+            } catch (err) {
+                container.innerHTML = `<p style="color:var(--danger); text-align:center;">خطا: ${err.message}</p>`;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>همه دوره‌ها | Code Learn</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <span class="logo-text">Code Learn</span>
+        </div>
+        <div class="hamburger" id="hamburger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </div>
+    </header>
+
+    <div id="sidebar">
+        <h3>منو</h3>
+        <a href="index.html">صفحه اصلی</a>
+        <a href="courses.html">همه دوره‌ها</a>
+        <a href="my-courses.html">دوره‌های من</a>
+        <a href="profile.html" id="auth-link">پروفایل</a>
+        <a href="admin/index.html" id="admin-link" style="display:none;">پنل مدیریت</a>
+    </div>
+
+    <div class="container fade-in">
+        <h2>تمامی دوره‌ها</h2>
+        
+        <!-- نوار جستجو -->
+        <div class="form-group" style="margin-bottom: 20px;">
+            <input type="text" id="search-input" placeholder="جستجو در دوره‌ها..." style="padding: 15px; border-radius: 12px;">
+        </div>
+
+        <div id="all-courses"></div>
+    </div>
+
+    <!-- اسکریپت‌های Supabase و فایل‌های ما -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/db.js"></script>
+<script src="js/api.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/binary-bg.js"></script>
+
+<!-- منطق صفحه دوره‌ها -->
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const container = document.getElementById('all-courses');
+        const searchInput = document.getElementById('search-input');
+        
+        // نمایش حالت لودینگ
+        container.innerHTML = '<p style="color:var(--text-muted); text-align:center; font-family:var(--mono);">// در حال دریافت دوره‌ها...</p>';
+
+        try {
+            // دریافت دوره‌ها از Supabase
+            const allCourses = await fetchCourses();
+
+            function renderCourses(coursesToRender) {
+                if (coursesToRender.length === 0) {
+                    container.innerHTML = '<p style="color:var(--text-muted); text-align:center; font-family:var(--mono);">// دوره‌ای یافت نشد</p>';
+                    return;
+                }
+
+                container.innerHTML = '';
+                coursesToRender.forEach(course => {
+                    const priceLabel = course.price === 0
+                        ? '<span class="price-tag free">رایگان</span>'
+                        : `<span class="price-tag">${course.price.toLocaleString()} تومان</span>`;
+
+                    container.innerHTML += `
+                        <div class="course-card" onclick="window.location.href='course.html?id=${course.id}'">
+                            <img src="${course.image_url}" alt="${course.title}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 200%22><rect fill=%22%23050a05%22 width=%22400%22 height=%22200%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%2300e639%22 font-family=%22monospace%22 font-size=%2220%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>CODE LEARN</text></svg>';">
+                            <div class="course-info">
+                                <h3>${course.title}</h3>
+                                <p>${course.description || ''}</p>
+                                ${priceLabel}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // لود اولیه
+            renderCourses(allCourses);
+
+            // جستجو
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.trim().toLowerCase();
+                const filtered = allCourses.filter(c => 
+                    c.title.toLowerCase().includes(query) || 
+                    (c.description && c.description.toLowerCase().includes(query))
+                );
+                renderCourses(filtered);
+            });
+
+        } catch (err) {
+            container.innerHTML = `<p style="color:var(--danger); text-align:center;">خطا: ${err.message}</p>`;
+        }
+    });
+</script>
+</body>
+</html>

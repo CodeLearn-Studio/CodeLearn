@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پنل مدیریت | Code Learn</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+    <!-- صفحه ورود ادمین -->
+    <div id="admin-login" class="auth-box" style="margin-top: 100px;">
+        <h2 style="text-align:center; color:var(--primary); margin-bottom:20px; font-family: var(--mono);">ورود به پنل مدیریت</h2>
+        <p style="text-align:center; color:var(--text-muted); margin-bottom:20px; font-size:0.9rem;">با ایمیل و رمز عبور مدیریتی خود وارد شوید.</p>
+        
+        <div class="form-group">
+            <label>ایمیل مدیر</label>
+            <input type="email" id="admin-email" placeholder="example@email.com">
+        </div>
+        <div class="form-group">
+            <label>رمز عبور</label>
+            <input type="password" id="admin-pass" placeholder="رمز را وارد کنید">
+        </div>
+        <button class="btn" style="width:100%;" onclick="loginAdminBtn()">ورود به پنل</button>
+        <a href="index.html" style="display:block; text-align:center; margin-top:15px; color:var(--text-muted); text-decoration:none; font-size:0.9rem;">بازگشت به سایت</a>
+    </div>
+
+    <!-- پنل اصلی -->
+    <div id="admin-panel" style="display: none;">
+        <header style="justify-content: space-between; border-bottom: 1px solid var(--border);">
+            <h1 style="color: var(--primary); font-size: 1.3rem; font-family: var(--mono);">پنل مدیریت Code Learn</h1>
+            <button class="btn btn-outline" style="padding: 8px 15px; font-size: 0.9rem;" onclick="logoutAdmin()">خروج</button>
+        </header>
+
+        <div class="admin-container">
+            <!-- آمار -->
+            <div class="admin-box">
+                <div class="admin-stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="stat-users">0</div>
+                        <div class="stat-label">کاربر</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="stat-courses">0</div>
+                        <div class="stat-label">دوره</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- لیست کاربران -->
+            <div class="admin-box">
+                <h2>لیست کاربران</h2>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead><tr><th>ID</th><th>ایمیل</th><th>نقش</th></tr></thead>
+                        <tbody id="users-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- افزودن دوره -->
+            <div class="admin-box">
+                <h2 id="course-form-title">افزودن دوره جدید</h2>
+                <input type="hidden" id="edit-course-id">
+                <input type="text" id="c-title" placeholder="عنوان دوره">
+                <input type="text" id="c-desc" placeholder="توضیحات کوتاه">
+                <input type="number" id="c-price" placeholder="قیمت (0 برای رایگان)" value="0">
+                <textarea id="c-content" rows="5" placeholder="محتوای دوره..."></textarea>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn" style="flex:1;" onclick="saveCourse()" id="save-course-btn">ذخیره دوره</button>
+                    <button class="btn btn-outline" style="display:none;" onclick="cancelEdit()" id="cancel-edit-btn">لغو</button>
+                </div>
+            </div>
+
+            <!-- مدیریت دوره‌ها -->
+            <div class="admin-box">
+                <h2>مدیریت دوره‌ها</h2>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead><tr><th>عنوان</th><th>قیمت</th><th>عملیات</th></tr></thead>
+                        <tbody id="courses-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- فعال‌سازی دستی -->
+            <div class="admin-box">
+                <h2>فعال‌سازی دستی دوره</h2>
+                <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:10px;">ایمیل کاربر را وارد کنید تا دوره برایش فعال شود.</p>
+                <select id="ac-course"></select>
+                <input type="email" id="ac-email" placeholder="ایمیل کاربر (مثلا: user@email.com)">
+                <button class="btn" style="width:100%;" onclick="activateCourse()">فعال‌سازی</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/db.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/binary-bg.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

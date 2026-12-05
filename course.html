@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جزئیات دوره | Code Learn</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <span class="logo-text">Code Learn</span>
+        </div>
+        <div class="hamburger" id="hamburger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </div>
+    </header>
+
+    <div id="sidebar">
+        <h3>منو</h3>
+        <a href="index.html">صفحه اصلی</a>
+        <a href="courses.html">همه دوره‌ها</a>
+        <a href="my-courses.html">دوره‌های من</a>
+        <a href="profile.html" id="auth-link">پروفایل</a>
+        <a href="admin/index.html" id="admin-link" style="display:none;">پنل مدیریت</a>
+    </div>
+
+    <div class="container fade-in" id="course-details" style="margin-top: 20px;">
+        <!-- محتوا با جاوااسکریپت لود می‌شود -->
+    </div>
+
+    <script src="js/db.js"></script>
+    <script src="js/nav.js"></script>
+    <script src="js/binary-bg.js"></script>
+    <script src="js/course.js"></script>
+</body>
+</html>
